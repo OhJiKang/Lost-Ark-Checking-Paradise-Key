@@ -1,23 +1,24 @@
 # Paradise Key Rewards
 
-Project nay dung `mine_paradise_hell_chests.py` de mine reward cua Paradise/Hell/Netherworld keys tu local `EFTable_*.db` va xuat workbook `.xlsx` dang bang ngang.
+`mine_paradise_hell_chests.py` mines Paradise/Hell/Netherworld key rewards from local `EFTable_*.db` SQLite tables and exports a wide `.xlsx` workbook.
 
-## File chinh
+## Files
 
 - `mine_paradise_hell_chests.py`
 - `paradise_hell.env`
-- `paradise_normal_active_keys.xlsx` la output mau/gan nhat.
+- `paradise_hell.env.example`
+- `paradise_normal_active_keys.xlsx`, the latest generated sample output
 
-## Chay nhanh
+## Quick Start
 
 ```powershell
 cd D:/Mangot5/LOSTARK/EFGame/data2.lpk.files/EFGame_Extra/ClientData/TableData/paradise-key-rewards
 C:/Users/ADMIN/.local/bin/python3.14.exe mine_paradise_hell_chests.py
 ```
 
-Script doc `paradise_hell.env` trong cung thu muc.
+By default, the script reads `paradise_hell.env` from this folder. If you are setting up a fresh checkout, copy `paradise_hell.env.example` to `paradise_hell.env` and adjust `TABLE_DATA_DIR`.
 
-## Cau hinh quan trong
+## Important Configuration
 
 ```env
 TABLE_DATA_DIR=D:/Mangot5/LOSTARK/EFGame/data2.lpk.files/EFGame_Extra/ClientData/TableData
@@ -30,78 +31,78 @@ PARADISE_HELL_MAX_ROWS=200
 PARADISE_HELL_RAW_TEMPLATE=false
 ```
 
-Gia tri hay dung:
+Common values:
 
-- `PARADISE_HELL_PRIMARY_KEY=2003`: Paradise thuong / Destiny keys.
+- `PARADISE_HELL_PRIMARY_KEY=2003`: normal Paradise / Destiny keys.
 - `PARADISE_HELL_PRIMARY_KEY=2004`: Paradise Hell / Netherworld keys.
-- `PARADISE_HELL_KEY_ID=659000004,659000023`: loc key item id.
-- `PARADISE_HELL_REWARD_ID=1020,1021`: loc reward table id.
-- `PARADISE_HELL_XLSX=...`: ten file Excel output.
+- `PARADISE_HELL_KEY_ID=659000004,659000023`: optional key item-id filter.
+- `PARADISE_HELL_REWARD_ID=1020,1021`: optional reward table-id filter.
+- `PARADISE_HELL_XLSX=...`: Excel output filename.
 
-## Lenh mau
+## CLI Examples
 
-Paradise thuong:
+Normal Paradise keys:
 
 ```powershell
 C:/Users/ADMIN/.local/bin/python3.14.exe mine_paradise_hell_chests.py --primary-key 2003 --xlsx paradise_normal_active_keys.xlsx
 ```
 
-Paradise Hell / Netherworld:
+Paradise Hell / Netherworld keys:
 
 ```powershell
 C:/Users/ADMIN/.local/bin/python3.14.exe mine_paradise_hell_chests.py --primary-key 2004 --xlsx paradise_hell_active_keys.xlsx
 ```
 
-Loc 1 key:
+Filter one key:
 
 ```powershell
 C:/Users/ADMIN/.local/bin/python3.14.exe mine_paradise_hell_chests.py --primary-key 2003 --key-id 659000004 --xlsx one_key.xlsx
 ```
 
-Loc 1 reward table:
+Filter one reward table:
 
 ```powershell
 C:/Users/ADMIN/.local/bin/python3.14.exe mine_paradise_hell_chests.py --primary-key 2003 --reward-id 1020 --xlsx reward_1020.xlsx
 ```
 
-Dung env file khac:
+Use a different environment file:
 
 ```powershell
 C:/Users/ADMIN/.local/bin/python3.14.exe mine_paradise_hell_chests.py --env-file D:/path/to/paradise_hell.env
 ```
 
-## Format workbook
+## Workbook Format
 
-Moi sheet la 1 reward table dang active, dat ten theo:
+Each active reward table is exported as one sheet. Sheet names use this pattern:
 
 ```text
-ID - Ten item chia - Item level
+KeyId - key item name - item level
 ```
 
-Vi du:
+Examples:
 
 ```text
 659000004-Destiny Key I-1580
 659000014-Flame Key I-1580
 ```
 
-Bang trong sheet:
+Sheet layout:
 
-- Dong: `Base`, `Level 1`, ..., `Level 9`, `Max`
-- Cot: ten reward da normalize
-- Gia tri: so luong reward
+- Rows: `Base`, `Level 1`, ..., `Level 9`, `Max`
+- Columns: normalized reward names
+- Values: reward quantities
 
-Script da xu ly:
+The script also:
 
-- Mo tiep RandomBox/DropBase ben trong chest, khong dung o gia tri `x1` cua chest item.
-- Resolve money/currency qua `EFTable_Money.db`.
-- Gop Gold/Silver thanh tong so tien that.
-- An Gem Chest o cac tier khong thuc su xuat hien.
-- Loc cot `Artisan's Metallurgy/Tailoring` neu toan bo gia tri chi la `1`.
-- Deduplicate cac sheet co cung `RewardId`.
-- Giu item level trong ten sheet du bi gioi han 31 ky tu cua Excel.
+- Expands RandomBox/DropBase contents instead of stopping at the outer chest item count.
+- Resolves money/currency rewards through `EFTable_Money.db`.
+- Combines Gold/Silver into real total values.
+- Hides Gem Chest columns for tiers where the gem reward is not actually used.
+- Removes `Artisan's Metallurgy/Tailoring` columns when every visible value is only `1`.
+- Deduplicates sheets that share the same `RewardId`.
+- Preserves item level in sheet names while respecting Excel's 31-character sheet-name limit.
 
-## Kiem tra output nhanh
+## Quick Output Check
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'
@@ -114,4 +115,3 @@ for row in ws.iter_rows(min_row=1, max_row=4, values_only=True):
     print(row)
 '@ | C:/Users/ADMIN/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe -
 ```
-
